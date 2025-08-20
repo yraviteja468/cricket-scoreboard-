@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cricket Scorecard with Detailed Scores</title>
+  <style>
+    body {
+      background: #e6f0ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 30px 35px;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+
+    h1 {
+      margin-bottom: 25px;
+      color: #1a73e8;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-shadow: 1px 1px 3px #c3daf9;
+    }
+
+    label {
+      font-weight: 600;
+      margin-top: 15px;
+      display: block;
+      text-align: left;
+      color: #555;
+      font-size: 16px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 12px;
+      margin-top: 6px;
+      margin-bottom: 18px;
+      border: 2px solid #c3d1f9;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.25s ease;
+      box-sizing: border-box;
+    }
+
+    input[type="text"]:focus {
+      border-color: #1a73e8;
+      outline: none;
+      box-shadow: 0 0 8px rgba(26, 115, 232, 0.3);
+    }
+
+    .score-display p,
+    .batsman-stats p,
+    .bowler-stats p,
+    .extras p {
+      font-size: 17px;
+      margin: 7px 0;
+      text-align: left;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .actions, .extra-buttons, .runs-buttons, .wicket-buttons {
+      margin: 15px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(26, 115, 232, 0.4);
+      padding: 10px 16px;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      flex: 1 1 110px;
+      max-width: 140px;
+    }
+
+    button:hover {
+      background: #0e56c0;
+      transform: scale(1.05);
+    }
+
+    .batsman-container,
+    .bowler-container,
+    .extras-container {
+      margin: 25px 0;
+      border-top: 2px solid #d1d9f9;
+      padding-top: 20px;
+      text-align: left;
+    }
+
+    .section-header {
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: #1a3f9f;
+      font-size: 20px;
+      letter-spacing: 0.8px;
+    }
+
+    .batsman-list,
+    .bowler-list {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .info-box {
+      flex: 1;
+      background: #e3ebff;
+      border-radius: 12px;
+      padding: 15px 18px;
+      box-sizing: border-box;
+      cursor: pointer;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 2px 6px rgba(26, 115, 232, 0.15);
+      user-select: none;
+    }
+
+    .info-box:hover {
+      background-color: #d2dfff;
+      box-shadow: 0 5px 12px rgba(26, 115, 232, 0.35);
+    }
+
+    .highlight {
+      background-color: #b3ccff !important;
+      box-shadow: 0 6px 15px rgba(26, 115, 232, 0.6) !important;
+    }
+
+    p {
+      margin: 5px 0;
+      font-weight: 600;
+    }
+
+    strong {
+      color: #0e56c0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cricket Scorecard</h1>
+
+    <label for="team1">Team 1 Name:</label>
+    <input type="text" id="team1" placeholder="Enter Team 1 name" />
+
+    <label for="team2">Team 2 Name:</label>
+    <input type="text" id="team2" placeholder="Enter Team 2 name" />
+
+    <div class="score-display">
+      <p><strong>Score:</strong> <span id="runs">0</span> / <span id="wickets">0</span></p>
+      <p><strong>Overs:</strong> <span id="overs">0.0</span></p>
+      <p><strong>Extras:</strong> <span id="extras">0</span> (Wide: <span id="wide">0</span>, No-ball: <span id="noball">0</span>, Leg Bye: <span id="legbye">0</span>)</p>
+    </div>
+
+    <div class="batsman-container">
+      <div class="section-header">Batsmen (click to switch strike)</div>
+      <div class="batsman-list">
+        <div id="batsman1" class="info-box" onclick="switchStrike(1)">
+          <p><strong id="batsman1-name">Batsman 1</strong></p>
+          <p>Runs: <span id="batsman1-runs">0</span></p>
+          <p>Balls: <span id="batsman1-balls">0</span></p>
+          <p>SR: <span id="batsman1-sr">0.00</span></p>
+        </div>
+        <div id="batsman2" class="info-box" onclick="switchStrike(2)">
+          <p><strong id="batsman2-name">Batsman 2</strong></p>
+          <p>Runs: <span id="batsman2-runs">0</span></p>
+          <p>Balls: <span id="batsman2-balls">0</span></p>
+          <p>SR: <span id="batsman2-sr">0.00</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bowler-container">
+      <div class="section-header">Current Bowler</div>
+      <input type="text" id="bowler-name" placeholder="Bowler's Name" />
+      <div class="bowler-stats">
+        <p>Overs: <span id="bowler-overs">0.0</span></p>
+        <p>Runs Given: <span id="bowler-runs">0</span></p>
+        <p>Wickets Taken: <span id="bowler-wickets">0</span></p>
+        <p>Economy Rate: <span id="bowler-economy">0.00</span></p>
+      </div>
+    </div>
+
+    <div class="runs-buttons">
+      <button onclick="addRuns(1)">1 Run</button>
+      <button onclick="addRuns(2)">2 Runs</button>
+      <button onclick="addRuns(3)">3 Runs</button>
+      <button onclick="addFour()">Four</button>
+      <button onclick="addSix()">Six</button>
+    </div>
+
+    <div class="extra-buttons">
+      <button onclick="addWide()">Wide</button>
+      <button onclick="addNoBall()">No-ball</button>
+      <button onclick="addLegBye()">Leg Bye</button>
+      <button onclick="addExtra()">Extra Run</button>
+    </div>
+
+    <div class="wicket-buttons">
+      <button onclick="addRunOut()">Run Out</button>
+      <button onclick="addCatchOut()">Catch Out</button>
+      <button onclick="addWicket()">Wicket</button>
+    </div>
+
+    <div class="actions">
+      <button onclick="addBall()">Add Ball (Dot)</button>
+      <button onclick="resetScore()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    let runs = 0;
+    let wickets = 0;
+    let balls = 0;
+    let wides = 0;
+    let noBalls = 0;
+    let legByes = 0;
+    let extras = 0;
+
+    let batsmen = [
+      { name: 'Batsman 1', runs: 0, balls: 0 },
+      { name: 'Batsman 2', runs: 0, balls: 0 }
+    ];
+
+    let bowler = {
+      name: '',
+      balls: 0,
+      runs: 0,
+      wickets: 0
+    };
+
+    let striker = 0;
+
+    function displayScore() {
+      document.getElementById('runs').textContent = runs;
+      document.getElementById('wickets').textContent = wickets;
+      document.getElementById('overs').textContent = `${Math.floor(balls / 6)}.${balls % 6}`;
+      extras = wides + noBalls + legByes;
+      document.getElementById('extras').textContent = extras;
+      document.getElementById('wide').textContent = wides;
+      document.getElementById('noball').textContent = noBalls;
+      document.getElementById('legbye').textContent = legByes;
+
+      batsmen.forEach((batsman, idx) => {
+        document.getElementById(`batsman${idx+1}-runs`).textContent = batsman.runs;
+        document.getElementById(`batsman${idx+1}-balls`).textContent = batsman.balls;
+        let sr = batsman.balls > 0 ? ((batsman.runs / batsman.balls) * 100).toFixed(2) : '0.00';
+        document.getElementById(`batsman${idx+1}-sr`).textContent = sr;
+
+        const element = document.getElementById(`batsman${idx+1}`);
+        if (idx === striker) {
+          element.classList.add('highlight');
+        } else {
+          element.classList.remove('highlight');
+        }
+      });
+
+      document.getElementById('bowler-name').value = bowler.name;
+      let overs = Math.floor(bowler.balls / 6);
+      let ballsInOver = bowler.balls % 6;
+      document.getElementById('bowler-overs').textContent = `${overs}.${ballsInOver}`;
+      document.getElementById('bowler-runs').textContent = bowler.runs;
+      document.getElementById('bowler-wickets').textContent = bowler.wickets;
+      let economy = bowler.balls > 0 ? (bowler.runs / (bowler.balls / 6)).toFixed(2) : '0.00';
+      document.getElementById('bowler-economy').textContent = economy;
+    }
+
+    function addRuns(count) {
+      runs += count;
+      batsmen[striker].runs += count;
+      batsmen[striker].balls++;
+      balls++;
+      bowler.balls++;
+      bowler.runs += count;
+      if (count % 2 !== 0) {
+        switchStrike();
+      }
+      displayScore();
+    }
+
+    function addFour() {
+      runs += 4;
+      batsmen[striker].runs += 4;
+      batsmen[striker].balls++;
+      balls++;
+      bowler.balls++;
+      bowler.runs += 4;
+      switchStrike();
+      displayScore();
+    }
+
+    function addSix() {
+      runs += 6;
+      batsmen[striker].runs += 6;
+      batsmen[striker].balls++;
+      balls++;
+      bowler.balls++;
+      bowler.runs += 6;
+      switchStrike();
+      displayScore();
+    }
+
+    function addWide() {
+      wides++;
+      runs++;
+      bowler.runs++;
+      // Wide does not count as ball bowled
+      displayScore();
+    }
+
+    function addNoBall() {
+      noBalls++;
+      runs++;
+      bowler.runs++;
+      // No ball does not count as ball bowled
+      displayScore();
+    }
+
+    function addLegBye() {
+      legByes++;
+      runs++;
+      // Leg bye counts as ball bowled but no batsman run
+      balls++;
+      bowler.balls++;
+      displayScore();
+    }
+
+    function addExtra() {
+      runs++;
+      // Extra run, counts for total but not batsman or ball count
+      bowler.runs++;
+      displayScore();
+    }
+
+    function addRunOut() {
+      if (wickets < 10) {
+        wickets++;
+        balls++;
+        batsmen[striker].balls++;
+        bowler.balls++;
+        // New batsman placeholder
+        batsmen[striker] = { name: `Batsman ${wickets + 2}`, runs: 0, balls: 0 };
+        displayScore();
+      }
+    }
+
+    function addCatchOut() {
+      if (wickets < 10) {
+        wickets++;
+        balls++;
+        batsmen[striker].balls++;
+        bowler.balls++;
+        bowler.wickets++;
+        // New batsman placeholder
+        batsmen[striker] = { name: `Batsman ${wickets + 2}`, runs: 0, balls: 0 };
+        displayScore();
+      }
+    }
+
+    function addWicket() {
+      if (wickets < 10) {
+        wickets++;
+        balls++;
+        batsmen[striker].balls++;
+        bowler.balls++;
+        bowler.wickets++;
+        // New batsman placeholder
+        batsmen[striker] = { name: `Batsman ${wickets + 2}`, runs: 0, balls: 0 };
+        displayScore();
+      }
+    }
+
+    function addBall() {
+      if (wickets < 10) {
+        balls++;
+        batsmen[striker].balls++;
+        bowler.balls++;
+        displayScore();
+      }
+    }
+
+    function switchStrike(manual) {
+      if (typeof manual === 'number') {
+        striker = manual - 1;
+      } else {
+        striker = 1 - striker;
+      }
+      displayScore();
+    }
+
+    function resetScore() {
+      runs = 0;
+      wickets = 0;
+      balls = 0;
+      wides = 0;
+      noBalls = 0;
+      legByes = 0;
+      extras = 0;
+      batsmen = [
+        { name: 'Batsman 1', runs: 0, balls: 0 },
+        { name: 'Batsman 2', runs: 0, balls: 0 }
+      ];
+      bowler = {
+        name: '',
+        balls: 0,
+        runs: 0,
+        wickets: 0
+      };
+      striker = 0;
+      displayScore();
+      document.getElementById('team1').value = '';
+      document.getElementById('team2').value = '';
+    }
+
+    document.getElementById('bowler-name').addEventListener('input', function() {
+      bowler.name = this.value;
+    });
+
+    document.addEventListener('DOMContentLoaded', displayScore);
+  </script>
+</body>
+</html>
